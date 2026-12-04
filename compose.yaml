@@ -2,7 +2,7 @@ services:
 
   api:
     build:
-      context: .
+      context: docker
       dockerfile: docker/api.Dockerfile
     image: bank-api:v1
     ports:
@@ -16,7 +16,7 @@ services:
 
   ui:
     build:
-      context: .
+      context: docker
       dockerfile: docker/ui.Dockerfile
     image: bank-ui:v1
     ports:
