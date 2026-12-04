@@ -43,16 +43,19 @@ def loan_profile_names(transformer, input_features):
     return ["loan_profile"]
 
 
-def build_candidates():
+def build_baseline():
     # 1. Baseline: same seven inputs and transformations, grouped by type.
     baseline_blocks = {
         "numeric": (["age"], numeric_pipeline()),
         "categorical": (["job", "marital", "education", "default", "housing", "loan"],
                         categorical_pipeline()),
     }
-    baseline = candidate(baseline_blocks, LogisticRegression(
+    return candidate(baseline_blocks, LogisticRegression(
         solver="liblinear", max_iter=500, random_state=SEED))
 
+
+
+def build_challenger():
     # 2. Challenger: 15 raw inputs plus engineered features.
     challenger_blocks = {
         "numeric": (["previous", "emp.var.rate", "cons.price.idx",
@@ -77,4 +80,8 @@ def build_candidates():
         tree_method="hist", random_state=SEED, n_jobs=1))
     challenger.estimator.set_params(features__sparse_threshold=0.0)
 
-    return {"Baseline": baseline, "Challenger": challenger}
+    return challenger
+
+
+def build_candidates():
+    return {"Baseline": build_baseline(), "Challenger": build_challenger()}

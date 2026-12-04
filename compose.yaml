@@ -1,0 +1,28 @@
+services:
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    image: bank-api:v1
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+    image: bank-ui:v1
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      API_URL: http://api:8080
+    depends_on:
+      api:
+        condition: service_healthy

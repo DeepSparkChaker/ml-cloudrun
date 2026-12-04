@@ -105,3 +105,22 @@ def threshold_economics(y, probability, thresholds, value, cost):
             "forecast_score_EUR": expected * value - n * cost,
         })
     return pd.DataFrame(rows)
+
+
+class SigmoidPipeline:
+    """A fitted base pipeline followed by a sigmoid of its raw log-odds."""
+
+    def __init__(self, model, calibrator):
+        self.model = model
+        self.calibrator = calibrator
+        self.feature_names_in_ = model.feature_names_in_
+        self.classes_ = model.classes_
+
+    @staticmethod
+    def scores(probabilities):
+        p = np.clip(np.asarray(probabilities, dtype=float), 1e-7, 1 - 1e-7)
+        return np.log(p / (1 - p)).reshape(-1, 1)
+
+    def predict_proba(self, X):
+        p = self.model.predict_proba(X)[:, 1]
+        return self.calibrator.predict_proba(self.scores(p))

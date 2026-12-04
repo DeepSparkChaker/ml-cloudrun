@@ -1,12 +1,28 @@
+
+# Data and model artifacts
 data/
 artifacts/
+
+# Environment variables and credentials
 .env
+.env.*
+!.env.example
+service-account.json
+firebase-adminsdk-*.json
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter
 .ipynb_checkpoints/
 
+# IDE
 .idea/
-.venv/
+
+# Windows metadata
 *.Zone.Identifier
 *:Zone.Identifier
-.ipynb_checkpoints/
-__pycache__/
-.env
