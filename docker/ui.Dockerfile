@@ -26,7 +26,14 @@ ENV PATH="/app/.venv/bin:$PATH" \
     API_URL=http://api:8080
 
 COPY --from=builder /app/.venv /app/.venv
-COPY src/ml_cloudrun_demo/ui.py ./ui.py
+COPY src/ml_cloudrun_demo/ui.py /app/ui.py
+
+COPY src/ml_cloudrun_demo/__init__.py \
+     src/ml_cloudrun_demo/ui_auth.py \
+     src/ml_cloudrun_demo/firebase_client.py \
+     /app/ml_cloudrun_demo/
+
+ENV PYTHONPATH=/app
 
 USER 10001:10001
 

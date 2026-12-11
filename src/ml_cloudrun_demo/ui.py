@@ -26,15 +26,19 @@ API_URL = os.getenv(
 ).rstrip("/")
 
 
-def api_headers() -> dict[str, str]:
-    headers = {}
 
-    # 1. Streamlit service authentication (Cloud Run IAM)
+def api_headers() -> dict[str, str]:
+
+    headers = {
+        "X-Client-Channel": "ui"
+    }
+
+    # 1. Service authentication — Cloud Run IAM
     if os.getenv("K_SERVICE"):
         token = id_token.fetch_id_token(Request(), API_URL)
         headers["Authorization"] = f"Bearer {token}"
 
-    # 2. Human authentication (Firebase)
+    # 2. User authentication — Firebase
     token = user_token()
 
     if token is not None:
@@ -47,6 +51,7 @@ def api_headers() -> dict[str, str]:
         headers["X-Guest-ID"] = st.session_state.guest_id
 
     return headers
+
 
 
 # ============================================================
@@ -222,6 +227,30 @@ if submitted:
             response.raise_for_status()
             result = response.json()
 
+    except requests.HTTPError as error:
+        status = error.response.status_code
+
+        if status in (401, 403, 429):
+            # FastAPI supplies the applicable quota or authentication message.
+            try:
+                detail = error.response.json().get("detail")
+            except (ValueError, AttributeError):
+                detail = None
+
+            defaults = {
+                401: "Please sign in again.",
+                403: "Access denied.",
+                429: "Daily prediction limit reached. Come back tomorrow.",
+            }
+            st.warning(detail if isinstance(detail, str) else defaults[status])
+
+        elif status == 503:
+            st.error("Prediction service temporarily unavailable. Try again later.")
+        else:
+            st.error("Prediction failed. Please try again later.")
+
+        st.stop()
+
     except (
         requests.RequestException,
         GoogleAuthError,
@@ -237,12 +266,29 @@ if submitted:
     # 5. Display prediction
     # ========================================================
 
-    st.metric(
-        "Predicted CVR",
-        f"{result['cvr']:.2%}",
+    quota = result["quota"]
+    a, b = st.columns(2)
+
+    a.metric("Predicted CVR", f"{result['cvr']:.2%}")
+    b.metric(
+        "Remaining personal predictions",
+        f"{quota['remaining']} / {quota['limit']}",
     )
 
-    st.caption(f"Model: {result['model_version']}")
+    st.caption(f"Model: {result['model_version']} · Role: {quota['role'].title()}")
+
+    st.progress(
+        quota["used"] / max(quota["limit"], 1),
+        text=f"{quota['used']} of {quota['limit']} daily credits used",
+    )
+
+    if quota["remaining"] == 0:
+        st.warning("Your personal daily quota is exhausted. Come back tomorrow.")
+
+    st.caption(
+        "Daily credits reset at midnight (Europe/Madrid). "
+        "Shared guest and application limits also apply."
+    )
 
     # ========================================================
     # 6. Display SHAP explanation
