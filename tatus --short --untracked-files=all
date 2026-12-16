@@ -1,0 +1,107 @@
+[1mdiff --git a/pyproject.toml b/pyproject.toml[m
+[1mindex 2ebe1b7..cf0b177 100644[m
+[1m--- a/pyproject.toml[m
+[1m+++ b/pyproject.toml[m
+[36m@@ -75,3 +75,16 @@[m [mdev = [[m
+ causal = [[m
+     "doubleml>=0.11.4",[m
+ ][m
+[32m+[m[32mbusiness = [[m
+[32m+[m[32m    "fastapi>=0.165.0",[m
+[32m+[m[32m    "firebase-admin>=7.8.0",[m
+[32m+[m[32m    "google-api-core>=2.45.0",[m
+[32m+[m[32m    "google-auth>=2.63.2",[m
+[32m+[m[32m    "google-cloud-firestore>=2.34.2",[m
+[32m+[m[32m    "google-cloud-pubsub>=2.44.0",[m
+[32m+[m[32m    "httpx>=0.28.1",[m
+[32m+[m[32m    "pydantic>=2",[m
+[32m+[m[32m    "requests>=2.34.2",[m
+[32m+[m[32m    "tzdata>=2026.6",[m
+[32m+[m[32m    "uvicorn>=0.54.0",[m
+[32m+[m[32m][m
+[1mdiff --git a/src/ml_cloudrun_demo/business_api.py b/src/ml_cloudrun_demo/business_api.py[m
+[1mindex 904d9bb..dbc8dda 100644[m
+[1m--- a/src/ml_cloudrun_demo/business_api.py[m
+[1m+++ b/src/ml_cloudrun_demo/business_api.py[m
+[36m@@ -55,6 +55,9 @@[m [mclass MLClient:[m
+             timeout=httpx.Timeout([m
+                 15.0,[m
+                 connect=3.0,[m
+[32m+[m[32m                read=float([m
+[32m+[m[32m                    os.getenv("ML_READ_TIMEOUT_SECONDS", "45")[m
+[32m+[m[32m                ),[m
+                 pool=2.0,[m
+             ),[m
+             limits=httpx.Limits([m
+[1mdiff --git a/src/ml_cloudrun_demo/data_contract.py b/src/ml_cloudrun_demo/data_contract.py[m
+[1mindex 7b663be..c4e1210 100644[m
+[1m--- a/src/ml_cloudrun_demo/data_contract.py[m
+[1m+++ b/src/ml_cloudrun_demo/data_contract.py[m
+[36m@@ -1,10 +1,12 @@[m
+ """Shared raw input contract for training and online inference."""[m
+ [m
+[31m-from typing import Literal[m
+[32m+[m[32mfrom typing import TYPE_CHECKING, Literal[m[41m[m
+ [m
+[31m-import pandas as pd[m
+ from pydantic import BaseModel, ConfigDict, Field, ValidationError[m
+ [m
+[32m+[m[32mif TYPE_CHECKING:[m[41m[m
+[32m+[m[32m    import pandas as pd[m[41m[m
+[32m+[m[41m[m
+ [m
+ CONTRACT_VERSION = "bank-v1"[m
+ [m
+[36m@@ -54,7 +56,7 @@[m [mclass Customer(BaseModel):[m
+ FEATURES = tuple(Customer.model_json_schema()["properties"])[m
+ [m
+ [m
+[31m-def validate_frame(frame: pd.DataFrame) -> None:[m
+[32m+[m[32mdef validate_frame(frame: "pd.DataFrame") -> None:[m[41m[m
+     """Fail fast on invalid data without modifying the dataframe."""[m
+ [m
+     if frame.empty or not frame.columns.is_unique:[m
+[1mdiff --git a/uv.lock b/uv.lock[m
+[1mindex aedd53d..3f4e2e0 100644[m
+[1m--- a/uv.lock[m
+[1m+++ b/uv.lock[m
+[36m@@ -2103,6 +2103,19 @@[m [mapi = [[m
+     { name = "uvicorn" },[m
+     { name = "xgboost" },[m
+ ][m
+[32m+[m[32mbusiness = [[m
+[32m+[m[32m    { name = "fastapi" },[m
+[32m+[m[32m    { name = "firebase-admin" },[m
+[32m+[m[32m    { name = "google-api-core" },[m
+[32m+[m[32m    { name = "google-auth" },[m
+[32m+[m[32m    { name = "google-cloud-firestore" },[m
+[32m+[m[32m    { name = "google-cloud-pubsub" },[m
+[32m+[m[32m    { name = "httpx" },[m
+[32m+[m[32m    { name = "pydantic" },[m
+[32m+[m[32m    { name = "requests" },[m
+[32m+[m[32m    { name = "tzdata" },[m
+[32m+[m[32m    { name = "uvicorn" },[m
+[32m+[m[32m][m
+ causal = [[m
+     { name = "doubleml" },[m
+ ][m
+[36m@@ -2164,6 +2177,19 @@[m [mapi = [[m
+     { name = "uvicorn", specifier = ">=0.54.0" },[m
+     { name = "xgboost", specifier = ">=3.4.1" },[m
+ ][m
+[32m+[m[32mbusiness = [[m
+[32m+[m[32m    { name = "fastapi", specifier = ">=0.165.0" },[m
+[32m+[m[32m    { name = "firebase-admin", specifier = ">=7.8.0" },[m
+[32m+[m[32m    { name = "google-api-core", specifier = ">=2.45.0" },[m
+[32m+[m[32m    { name = "google-auth", specifier = ">=2.63.2" },[m
+[32m+[m[32m    { name = "google-cloud-firestore", specifier = ">=2.34.2" },[m
+[32m+[m[32m    { name = "google-cloud-pubsub", specifier = ">=2.44.0" },[m
+[32m+[m[32m    { name = "httpx", specifier = ">=0.28.1" },[m
+[32m+[m[32m    { name = "pydantic", specifier = ">=2" },[m
+[32m+[m[32m    { name = "requests", specifier = ">=2.34.2" },[m
+[32m+[m[32m    { name = "tzdata", specifier = ">=2026.6" },[m
+[32m+[m[32m    { name = "uvicorn", specifier = ">=0.54.0" },[m
+[32m+[m[32m][m
+ causal = [{ name = "doubleml", specifier = ">=0.11.4" }][m
+ dev = [[m
+     { name = "httpx", specifier = ">=0.28.1" },[m

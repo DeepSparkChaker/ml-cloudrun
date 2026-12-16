@@ -55,6 +55,9 @@ class MLClient:
             timeout=httpx.Timeout(
                 15.0,
                 connect=3.0,
+                read=float(
+                    os.getenv("ML_READ_TIMEOUT_SECONDS", "45")
+                ),
                 pool=2.0,
             ),
             limits=httpx.Limits(

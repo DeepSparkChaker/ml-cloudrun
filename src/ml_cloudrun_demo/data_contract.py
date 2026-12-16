@@ -1,9 +1,11 @@
 """Shared raw input contract for training and online inference."""
 
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
-import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 CONTRACT_VERSION = "bank-v1"
@@ -54,7 +56,7 @@ class Customer(BaseModel):
 FEATURES = tuple(Customer.model_json_schema()["properties"])
 
 
-def validate_frame(frame: pd.DataFrame) -> None:
+def validate_frame(frame: "pd.DataFrame") -> None:
     """Fail fast on invalid data without modifying the dataframe."""
 
     if frame.empty or not frame.columns.is_unique:
